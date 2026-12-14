@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --fn-accent: #2563eb;
+    --fn-accent-rgb: 37, 99, 235;
+    --fn-accent-fg: #ffffff;
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    font-family:
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      "PingFang SC",
+      "Hiragino Sans GB",
+      "Microsoft YaHei",
+      sans-serif;
+  }
+}
+
+.fn-bg-fallback-light {
+  background-color: #f4f6f9;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(var(--fn-accent-rgb), 0.14), transparent 68%),
+    linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+}
+
+.fn-bg-fallback-dark {
+  background-color: #0b0d12;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(var(--fn-accent-rgb), 0.2), transparent 68%),
+    linear-gradient(180deg, #0d1017 0%, #09090b 100%);
+}
+
+.fn-accent-btn {
+  background-color: var(--fn-accent);
+  color: var(--fn-accent-fg);
+}
+
+.fn-accent-btn:hover {
+  filter: brightness(1.06);
+}
+
+.fn-accent-badge {
+  background-color: rgba(var(--fn-accent-rgb), 0.12);
+  color: var(--fn-accent);
+  border-color: rgba(var(--fn-accent-rgb), 0.28);
+}
+
+.fn-accent-focus:focus {
+  border-color: var(--fn-accent);
+  box-shadow: 0 0 0 3px rgba(var(--fn-accent-rgb), 0.18);
+  outline: none;
+}
+
+.fn-card-hover:hover {
+  border-color: rgba(var(--fn-accent-rgb), 0.42);
+  box-shadow:
+    0 12px 32px -16px rgba(15, 23, 42, 0.2),
+    0 0 0 1px rgba(var(--fn-accent-rgb), 0.14);
+}
+
+.dark .fn-card-hover:hover {
+  border-color: rgba(var(--fn-accent-rgb), 0.5);
+  box-shadow:
+    0 14px 36px -16px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(var(--fn-accent-rgb), 0.2);
+}

@@ -1,0 +1,140 @@
+# ============================================================
+# fast_navigate (FN) v2.0 配置文件模板 (schema_version: 2)
+# 请复制为 config/config.yaml 并按需修改（config.yaml 已被 .gitignore 忽略）
+#
+# 热更新容错保障：
+#   基于 Pydantic v2 强校验；修改出错时自动保留上一次有效配置并在页面温和提示，
+#   绝不会因为改错一个缩进导致整个面板宕机。
+# ============================================================
+
+schema_version: 2
+
+site:
+  title: "fast_navigate"
+  short_name: "FN"
+  subtitle: "Homelab 轻量导航与插件遥测微框架"
+  # 自动轮询间隔（秒）。默认 0 表示关闭定时轮询（仅进入页面及点击「刷新」时按需探测，
+  # 最大限度保护 NAS 机械硬盘休眠与系统日志）；如需定时轮询可改为正整数（如 30）。
+  poll_interval: 0
+  # 单次节点探测超时时间（秒），范围 0.3 ~ 10.0
+  probe_timeout: 1.5
+
+# 每日壁纸源插件配置
+wallpaper:
+  # 内置插件可选：bing（默认，按自然日缓存）| custom_url（直链/JSON/Picsum）| local_dir（本地目录按日轮换）
+  provider: "bing"
+  # 当 provider 为 custom_url 时填写图片直链或返回 JSON 的接口
+  custom_url: ""
+  # 当 custom_url 返回 JSON 时，提取图片链接的字段路径（支持点号如 data.url）
+  json_url_field: "url"
+  # 当 provider 为 local_dir 时，指定容器/宿主机本地壁纸目录
+  local_dir: "./wallpapers"
+
+# 核心后台节点（展示在顶部「网关 ↔ 核心节点」按需延迟栏）
+# 建议优先填写 OMV / NAS 网页后台、软路由 Web 后台等端口（而非 SSH 端口），
+# 避免在 sshd 安全日志中产生连接断开记录。
+nodes:
+  - name: "OMV 网页后台"
+    host: "127.0.0.1"
+    port: 8080
+    probe: "tcp"         # 内置支持 tcp（默认，不唤醒硬盘）与 http_head（可选），也可填写外部探测插件名
+    check_enabled: true
+  - name: "软路由网关"
+    host: "127.0.0.1"
+    port: 8081
+    probe: "tcp"
+    check_enabled: true
+
+# 服务端驱动小组件（Server-Driven UI）
+# 外部插件放入 ./plugins 目录重启后会自动渲染，此处可自由开关或自定义标题
+widgets:
+  gateway_runtime:
+    enabled: true
+    title: "网关运行状态"
+  backup_status:
+    enabled: true
+    title: "配置备份状态"
+
+# 异步事件总线钩子（EventBus Hooks）
+# 支持事件：on_node_offline | on_node_recovered | on_auth_locked | on_backup_created
+hooks:
+  webhook:
+    enabled: false
+    url: "https://ntfy.example.com/fn-alerts"
+    events:
+      - "on_node_offline"
+      - "on_node_recovered"
+      - "on_auth_locked"
+    headers:
+      # Authorization: "Bearer your-token"
+    payload_template:
+      title: "fast_navigate 告警 ({event})"
+      message: "节点={node} IP={ip} 时间={timestamp}"
+
+# 服务导航分组（纯粹快捷导航入口，不发起单服务端口探测）
+groups:
+  - name: "核心基础设施"
+    services:
+      - name: "NAS / OMV 后台"
+        desc: "存储池管理、共享文件夹与基础系统管理"
+        icon: "HardDrive"
+        ext_url: "https://nas.example.com"
+        int_url: "http://192.168.1.10:8080"
+
+      - name: "软路由面板"
+        desc: "OpenWrt / iStoreOS 网络策略与流量分流"
+        icon: "Router"
+        ext_url: "https://router.example.com"
+        int_url: "http://192.168.1.1"
+
+      - name: "PVE 虚拟化平台"
+        desc: "Proxmox VE 虚拟机与 LXC 容器宿主机"
+        icon: "Server"
+        ext_url: "https://pve.example.com"
+        int_url: "https://192.168.1.2:8006"
+
+      - name: "FRP 穿透面板"
+        desc: "frps 隧道连接状态与端口转发概览"
+        icon: "Network"
+        ext_url: "https://frp.example.com"
+        int_url: "http://127.0.0.1:7500"
+
+  - name: "影音与个人数据"
+    services:
+      - name: "Immich 家庭相册"
+        desc: "手机照片自动备份、人脸识别与时间轴浏览"
+        icon: "Image"
+        ext_url: "https://photos.example.com"
+        int_url: "http://192.168.1.10:2283"
+
+      - name: "Jellyfin 影音库"
+        desc: "本地电影、剧集硬件转码与多端流媒体播放"
+        icon: "Film"
+        ext_url: "https://media.example.com"
+        int_url: "http://192.168.1.10:8096"
+
+      - name: "Alist 网盘聚合"
+        desc: "多云盘挂载、WebDAV 与直链文件浏览"
+        icon: "FolderOpen"
+        ext_url: "https://drive.example.com"
+        int_url: "http://192.168.1.10:5244"
+
+  - name: "开发与效率工具"
+    services:
+      - name: "Gitea 代码仓库"
+        desc: "私有 Git 托管、Issue 追踪与 CI/CD"
+        icon: "GitBranch"
+        ext_url: "https://git.example.com"
+        int_url: "http://192.168.1.10:3000"
+
+      - name: "Vaultwarden 密码库"
+        desc: "自托管 Bitwarden 密码与 TOTP 管理器"
+        icon: "ShieldCheck"
+        ext_url: "https://vault.example.com"
+        int_url: "http://192.168.1.10:8088"
+
+      - name: "Memos 闪念笔记"
+        desc: "轻量级 Markdown 碎片记录与知识卡片"
+        icon: "NotebookPen"
+        ext_url: "https://memos.example.com"
+        int_url: "http://192.168.1.10:5230"

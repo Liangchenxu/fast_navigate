@@ -1,0 +1,22 @@
+services:
+  fast_navigate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fast_navigate
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3002}:3002"
+    env_file:
+      - .env
+    volumes:
+      # 1. 只读挂载个人配置文件（支持热更新与 Pydantic v2 容错回退）
+      - ./config/config.yaml:/app/config/config.yaml:ro
+      # 2. 独立备份输出目录：可将左侧 ./backups 替换为宿主机任意自定义路径，
+      #    直接加入外部 rsync 统一收割白名单（内含带时间戳 tar.gz 与 latest/ 最新镜像）
+      - ./backups:/app/backups
+      # 3. 外部用户插件目录：将自定义 .py 插件丢入宿主机 ./plugins 重启即可自动加载，
+      #    无需修改核心源码或重新构建镜像
+      - ./plugins:/app/plugins
+    # 如需在 Linux 宿主机直接探测宿主机本机 FRP 端口（127.0.0.1），可启用 host 网络：
+    # network_mode: host
